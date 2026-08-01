@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>QLango Board Live</title>
+<style>
+:root{--navy:#10243e;--blue:#2563eb;--bg:#eaf0f6;--panel:#fff;--line:#dbe4ee;--text:#162238;--muted:#64748b;--danger:#dc2626;--ok:#059669}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font-family:Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text);overflow:hidden}button,input{font:inherit}button{cursor:pointer}
+.app{height:100%;display:grid;grid-template-rows:62px 1fr 32px}.top{background:var(--navy);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 12px}.brand{display:flex;align-items:center;gap:8px;min-width:210px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#2563eb,#7dd3fc);display:grid;place-items:center;font-weight:900;font-size:22px}.title{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.badge{display:inline-flex;align-items:center;gap:5px;background:#ffffff17;border:1px solid #ffffff24;border-radius:999px;padding:6px 9px;font-size:11px}.liveDot{width:8px;height:8px;border-radius:50%;background:#22c55e}.actions{display:flex;gap:6px}.actions button{border:1px solid #ffffff22;background:#ffffff12;color:#fff;border-radius:9px;padding:8px 10px}
+.main{min-height:0;display:grid;grid-template-columns:72px 1fr 270px;direction:ltr}.tools{direction:rtl;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;padding:8px 6px;overflow:auto}.tool{width:58px;min-height:48px;border:1px solid transparent;background:#f8fafc;border-radius:12px;font-size:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.tool span{font-size:20px}.tool.active{background:#dbeafe;border-color:#60a5fa;color:#1d4ed8}.tool.danger{color:#b91c1c}
+.stage{position:relative;overflow:hidden;background:#cfd9e5}.canvasWrap{position:absolute;inset:0;overflow:auto;padding:20px;display:flex;justify-content:center;align-items:flex-start}.board{position:relative;width:1280px;height:720px;background:#fff;border-radius:8px;box-shadow:0 18px 50px #10243e26;flex:none;overflow:hidden}.board.grid{background-image:linear-gradient(#dbeafe 1px,transparent 1px),linear-gradient(90deg,#dbeafe 1px,transparent 1px);background-size:32px 32px}canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}.cursor{position:absolute;pointer-events:none;z-index:8;transform:translate(-2px,-2px)}.cursor:before{content:'';display:block;width:12px;height:12px;border-radius:50%;background:var(--c);border:2px solid white;box-shadow:0 2px 8px #0003}.cursor span{display:block;margin-top:3px;background:var(--c);color:white;border-radius:6px;padding:2px 5px;font-size:9px;white-space:nowrap}.zoom{position:absolute;left:14px;bottom:14px;z-index:10;background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px;display:flex;gap:5px;align-items:center}.zoom button{border:1px solid var(--line);background:#fff;border-radius:7px;width:32px;height:32px}
+.side{direction:rtl;background:#fff;border-left:1px solid var(--line);overflow:auto;padding:10px}.panel{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}.panel h3{font-size:13px;margin:0;padding:10px;background:#f8fafc;border-bottom:1px solid var(--line)}.body{padding:10px}.row{display:flex;align-items:center;gap:8px;margin-bottom:8px}.row label{font-size:11px;min-width:62px;color:#475569}.row input[type=range]{width:100%}.row input[type=color]{width:42px;height:32px;border:1px solid var(--line);border-radius:8px}.btn{border:0;border-radius:9px;padding:9px;width:100%;margin-top:6px}.primary{background:var(--blue);color:#fff}.secondary{background:#eef2f7}.dangerBtn{background:#fee2e2;color:#991b1b}.people{display:flex;flex-direction:column;gap:7px}.person{display:flex;align-items:center;gap:8px;font-size:11px}.dot{width:10px;height:10px;border-radius:50%}.person small{color:var(--muted)}.pages{display:flex;gap:6px;flex-wrap:wrap}.pageBtn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 9px;font-size:10px}.pageBtn.active{background:#dbeafe;border-color:#60a5fa}.switchRow{display:flex;align-items:center;justify-content:space-between;font-size:11px}.switch{width:44px;height:24px;border-radius:20px;background:#cbd5e1;padding:3px}.switch i{display:block;width:18px;height:18px;background:#fff;border-radius:50%;transition:.2s}.switch.on{background:#22c55e}.switch.on i{transform:translateX(-20px)}
+.status{background:#fff;border-top:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 10px;font-size:10px;color:var(--muted)}.status .spacer{flex:1}.ok{color:var(--ok)}
+.overlay{position:fixed;inset:0;background:#0f172ab8;z-index:100;display:grid;place-items:center;padding:16px}.card{width:min(520px,100%);background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 30px 90px #0006}.card h1{margin:0;padding:18px;font-size:21px;border-bottom:1px solid var(--line)}.cardBody{padding:18px}.field{margin-bottom:12px}.field label{display:block;font-size:12px;margin-bottom:5px}.field input,.field select{width:100%;border:1px solid var(--line);border-radius:9px;padding:11px}.joinActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hint{font-size:11px;color:var(--muted);line-height:1.7}.toast{position:fixed;left:50%;bottom:50px;transform:translateX(-50%);z-index:120;background:#10243e;color:#fff;border-radius:10px;padding:10px 14px;font-size:12px;display:none}.reactionPop{position:absolute;left:50%;top:20%;transform:translateX(-50%);font-size:64px;z-index:30;animation:pop .9s ease forwards;pointer-events:none}@keyframes pop{0%{transform:translateX(-50%) scale(.2);opacity:0}40%{transform:translateX(-50%) scale(1.2);opacity:1}100%{transform:translateX(-50%) translateY(-80px);opacity:0}}
+@media(max-width:900px){.main{grid-template-columns:66px 1fr}.side{position:fixed;top:62px;bottom:32px;right:0;width:min(300px,88vw);z-index:40;transform:translateX(105%);transition:.2s;box-shadow:0 20px 60px #0003}.side.open{transform:none}.title{display:none}.brand{min-width:0}}@media(max-width:560px){.app{grid-template-rows:56px 1fr 30px}.top{padding:6px}.logo{width:38px;height:38px}.brand b{font-size:12px}.actions button{padding:7px}.canvasWrap{padding:8px}.tool{width:52px}.joinActions{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="brand"><div class="logo">Q</div><div><b>QLango Board Live</b><div style="font-size:10px;color:#cbd5e1">Collaborative MVP</div></div></div>
+  <div class="title"><span class="badge"><i class="liveDot"></i><span id="roomLabel">غير متصل</span></span></div>
+  <div class="actions"><button id="copyBtn">مشاركة</button><button id="menuBtn">☰</button></div>
+</header>
+<div class="main">
+  <nav class="tools">
+    <button class="tool active" data-tool="pen"><span>✎</span>قلم</button>
+    <button class="tool" data-tool="marker"><span>▰</span>ماركر</button>
+    <button class="tool" data-tool="line"><span>╱</span>خط</button>
+    <button class="tool" data-tool="rect"><span>□</span>مستطيل</button>
+    <button class="tool" data-tool="circle"><span>○</span>دائرة</button>
+    <button class="tool" data-tool="text"><span>T</span>نص</button>
+    <button class="tool" data-tool="eraser"><span>⌫</span>ممحاة</button>
+    <button class="tool" id="undoBtn"><span>↶</span>تراجع</button>
+    <button class="tool danger" id="clearBtn"><span>⌦</span>مسح</button>
+  </nav>
+  <section class="stage">
+    <div class="canvasWrap" id="canvasWrap">
+      <div class="board grid" id="board"><canvas id="canvas" width="1280" height="720"></canvas><div id="cursors"></div></div>
+    </div>
+    <div class="zoom"><button id="zoomOut">−</button><span id="zoomValue">100%</span><button id="zoomIn">+</button><button id="fitBtn">ملاءمة</button></div>
+  </section>
+  <aside class="side" id="side">
+    <section class="panel"><h3>الأداة</h3><div class="body">
+      <div class="row"><label>اللون</label><input type="color" id="color" value="#2563eb"></div>
+      <div class="row"><label>السُمك</label><input type="range" id="size" min="2" max="30" value="5"></div>
+      <div class="row"><label>الشفافية</label><input type="range" id="opacity" min="20" max="100" value="100"></div>
+    </div></section>
+    <section class="panel"><h3>صلاحيات الطالب</h3><div class="body">
+      <div class="switchRow"><span>السماح بالكتابة</span><button class="switch on" id="writeSwitch"><i></i></button></div>
+      <div class="switchRow" style="margin-top:10px"><span>السماح بالمسح</span><button class="switch" id="eraseSwitch"><i></i></button></div>
+      <p class="hint" id="permHint">هذه الإعدادات تظهر للمعلم فقط.</p>
+    </div></section>
+    <section class="panel"><h3>المشاركون</h3><div class="body"><div class="people" id="people"></div></div></section>
+    <section class="panel"><h3>الصفحات</h3><div class="body"><div class="pages" id="pages"></div><button class="btn secondary" id="addPageBtn">+ صفحة جديدة</button></div></section>
+    <section class="panel"><h3>تفاعل سريع</h3><div class="body" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"><button class="btn secondary react">👏</button><button class="btn secondary react">⭐</button><button class="btn secondary react">✅</button><button class="btn secondary react">🎉</button></div></section>
+  </aside>
+</div>
+<footer class="status"><span id="connection">غير متصل</span><span id="identity"></span><span class="spacer"></span><span class="ok">QLango</span></footer>
+</div>
+
+<div class="overlay" id="joinOverlay">
+  <div class="card">
+    <h1>دخول السبورة المشتركة</h1>
+    <div class="cardBody">
+      <div class="field"><label>اسمك</label><input id="nameInput" placeholder="مثال: يوسف أو اسم الطالب"></div>
+      <div class="field"><label>رمز الغرفة</label><input id="roomInput" maxlength="24" placeholder="مثال: QL-123456"></div>
+      <div class="field"><label>الدور</label><select id="roleInput"><option value="teacher">معلم</option><option value="student">طالب</option></select></div>
+      <div class="joinActions"><button class="btn primary" id="joinBtn">دخول الغرفة</button><button class="btn secondary" id="createBtn">إنشاء غرفة جديدة</button></div>
+      <p class="hint">المعلم ينشئ الغرفة ثم يضغط «مشاركة» ويرسل الرابط للطالب. الطالب يفتح الرابط ويكتب في نفس اللحظة.</p>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const canvas = $('#canvas'), ctx = canvas.getContext('2d'), board = $('#board');
+const state = { ws:null, roomId:'', teacherKey:'', me:null, role:'teacher', pages:[], activePageId:null, permissions:{studentCanWrite:true,studentCanErase:false}, participants:[], tool:'pen', color:'#2563eb', size:5, opacity:1, drawing:false, draft:null, zoom:1, cursors:new Map() };
+const params = new URLSearchParams(location.search);
+if(params.get('room')) $('#roomInput').value=params.get('room');
+if(params.get('role')) $('#roleInput').value=params.get('role');
+if(params.get('name')) $('#nameInput').value=params.get('name');
+if(params.get('key')) state.teacherKey=params.get('key');
+function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',1800)}
+function uuid(){return crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random()}
+function activePage(){return state.pages.find(p=>p.id===state.activePageId)}
+function send(type,data={}){if(state.ws&&state.ws.readyState===1)state.ws.send(JSON.stringify({type,...data}))}
+function connect(create=false){
+  const room=$('#roomInput').value.trim().toUpperCase(),name=$('#nameInput').value.trim(),role=$('#roleInput').value;
+  if(!name||(!create&&!room)){toast('اكتب الاسم ورمز الغرفة');return}
+  const proto=location.protocol==='https:'?'wss':'ws';
+  const ws=new WebSocket(`${proto}://${location.host}`); state.ws=ws;
+  ws.onopen=()=>send('join',{roomId:room,name,role,create,teacherKey:state.teacherKey});
+  ws.onmessage=e=>handle(JSON.parse(e.data));
+  ws.onclose=()=>{$('#connection').textContent='إعادة الاتصال…';$('#connection').className='';if(state.roomId)setTimeout(()=>connect(false),1500)};
+  ws.onerror=()=>toast('تعذر الاتصال بالخادم');
+}
+function handle(m){
+  if(m.type==='state'){
+    state.roomId=m.roomId;if(m.teacherKey)state.teacherKey=m.teacherKey;state.pages=m.pages;state.activePageId=m.activePageId;state.permissions=m.permissions;state.participants=m.participants;state.me=m.me;state.role=m.me.role;
+    $('#joinOverlay').style.display='none';$('#roomLabel').textContent='الغرفة '+state.roomId;$('#connection').textContent='متصل';$('#connection').className='ok';$('#identity').textContent=`${state.me.name} — ${state.role==='teacher'?'معلم':'طالب'}`;
+    history.replaceState(null,'',`?room=${encodeURIComponent(state.roomId)}&role=${state.role}${state.role==='teacher'?'&key='+encodeURIComponent(state.teacherKey):''}`);renderAll();return;
+  }
+  if(m.type==='object_added'){const p=state.pages.find(x=>x.id===m.pageId);if(p)p.objects.push(m.object);render();}
+  if(m.type==='object_removed'){const p=state.pages.find(x=>x.id===m.pageId);if(p)p.objects=p.objects.filter(o=>o.id!==m.objectId);render();}
+  if(m.type==='page_cleared'){const p=state.pages.find(x=>x.id===m.pageId);if(p)p.objects=[];render();}
+  if(m.type==='page_added'){state.pages.push(m.page);state.activePageId=m.activePageId;renderAll();}
+  if(m.type==='page_changed'){state.activePageId=m.pageId;renderAll();}
+  if(m.type==='permissions'){state.permissions=m.permissions;renderPermissions();}
+  if(m.type==='participant_joined'){state.participants.push(m.participant);renderPeople();toast(`${m.participant.name} دخل الغرفة`)}
+  if(m.type==='participant_left'){state.participants=state.participants.filter(p=>p.id!==m.participantId);renderPeople();removeCursor(m.participantId)}
+  if(m.type==='cursor')updateCursor(m);
+  if(m.type==='reaction')showReaction(m.emoji,m.name);
+  if(m.type==='error')toast(m.message);
+}
+function renderAll(){render();renderPages();renderPeople();renderPermissions()}
+function render(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);const p=activePage();if(!p)return;
+  for(const o of p.objects)drawObject(o);if(state.draft)drawObject(state.draft,true);
+}
+function drawObject(o,draft=false){
+  ctx.save();ctx.globalAlpha=o.opacity??1;ctx.strokeStyle=o.color||'#111';ctx.fillStyle=o.color||'#111';ctx.lineWidth=o.size||4;ctx.lineCap='round';ctx.lineJoin='round';
+  if(o.type==='stroke'){ctx.beginPath();o.points.forEach((pt,i)=>i?ctx.lineTo(pt.x,pt.y):ctx.moveTo(pt.x,pt.y));ctx.stroke()}
+  if(o.type==='line'){ctx.beginPath();ctx.moveTo(o.x1,o.y1);ctx.lineTo(o.x2,o.y2);ctx.stroke()}
+  if(o.type==='rect'){ctx.strokeRect(Math.min(o.x1,o.x2),Math.min(o.y1,o.y2),Math.abs(o.x2-o.x1),Math.abs(o.y2-o.y1))}
+  if(o.type==='circle'){const x=(o.x1+o.x2)/2,y=(o.y1+o.y2)/2,rx=Math.abs(o.x2-o.x1)/2,ry=Math.abs(o.y2-o.y1)/2;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.stroke()}
+  if(o.type==='text'){ctx.globalAlpha=1;ctx.font=`${Math.max(18,o.size*4)}px Tahoma`;ctx.textAlign='right';ctx.fillText(o.text,o.x,o.y)}
+  if(draft){ctx.setLineDash([6,4]);}
+  ctx.restore();
+}
+function pos(e){const r=canvas.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*canvas.width/r.width,y:(t.clientY-r.top)*canvas.height/r.height}}
+function canWrite(){return state.role==='teacher'||state.permissions.studentCanWrite}
+function pointerDown(e){
+  if(!canWrite()){toast('المعلم أوقف الكتابة مؤقتًا');return}
+  const p=pos(e);state.drawing=true;
+  const common={id:uuid(),color:state.tool==='marker'?state.color:state.color,size:state.tool==='marker'?Math.max(14,state.size*3):state.size,opacity:state.tool==='marker'?Math.min(.35,state.opacity):state.opacity};
+  if(state.tool==='pen'||state.tool==='marker')state.draft={...common,type:'stroke',points:[p]};
+  else if(['line','rect','circle'].includes(state.tool))state.draft={...common,type:state.tool,x1:p.x,y1:p.y,x2:p.x,y2:p.y};
+  else if(state.tool==='text'){state.drawing=false;const text=prompt('اكتب النص:');if(text){const o={...common,type:'text',x:p.x,y:p.y,text:text.slice(0,120)};addObject(o)}return}
+  else if(state.tool==='eraser'){state.drawing=false;eraseAt(p);return}
+  canvas.setPointerCapture?.(e.pointerId);
+}
+function pointerMove(e){const p=pos(e);send('cursor',p);if(!state.drawing||!state.draft)return;if(state.draft.type==='stroke')state.draft.points.push(p);else{state.draft.x2=p.x;state.draft.y2=p.y}render()}
+function pointerUp(){if(!state.drawing||!state.draft)return;const o=state.draft;state.draft=null;state.drawing=false;addObject(o)}
+function addObject(o){const p=activePage();if(!p)return;p.objects.push(o);send('add_object',{pageId:p.id,object:o});render()}
+function distanceToSegment(px,py,x1,y1,x2,y2){const A=px-x1,B=py-y1,C=x2-x1,D=y2-y1;const dot=A*C+B*D,len=C*C+D*D;let t=len?dot/len:0;t=Math.max(0,Math.min(1,t));const x=x1+t*C,y=y1+t*D;return Math.hypot(px-x,py-y)}
+function hit(o,p){if(o.type==='stroke'){for(let i=1;i<o.points.length;i++)if(distanceToSegment(p.x,p.y,o.points[i-1].x,o.points[i-1].y,o.points[i].x,o.points[i].y)<14)return true}if(o.type==='line')return distanceToSegment(p.x,p.y,o.x1,o.y1,o.x2,o.y2)<14;if(o.type==='rect'||o.type==='circle')return p.x>=Math.min(o.x1,o.x2)-12&&p.x<=Math.max(o.x1,o.x2)+12&&p.y>=Math.min(o.y1,o.y2)-12&&p.y<=Math.max(o.y1,o.y2)+12;if(o.type==='text')return Math.hypot(p.x-o.x,p.y-o.y)<80;return false}
+function eraseAt(p){const page=activePage();if(!page)return;for(let i=page.objects.length-1;i>=0;i--){if(hit(page.objects[i],p)){const target=page.objects[i];const allowed=state.role==='teacher'||target.ownerId===state.me.id||state.permissions.studentCanErase;if(!allowed){toast('لا يمكنك مسح عنصر المعلم');return}page.objects.splice(i,1);send('remove_object',{pageId:page.id,objectId:target.id});render();return}}}
+canvas.addEventListener('pointerdown',pointerDown);canvas.addEventListener('pointermove',pointerMove);canvas.addEventListener('pointerup',pointerUp);canvas.addEventListener('pointercancel',pointerUp);
+function selectTool(tool){state.tool=tool;document.querySelectorAll('.tool[data-tool]').forEach(b=>b.classList.toggle('active',b.dataset.tool===tool))}
+document.querySelectorAll('.tool[data-tool]').forEach(b=>b.onclick=()=>selectTool(b.dataset.tool));
+$('#color').oninput=e=>state.color=e.target.value;$('#size').oninput=e=>state.size=+e.target.value;$('#opacity').oninput=e=>state.opacity=+e.target.value/100;
+$('#undoBtn').onclick=()=>{const p=activePage();if(!p)return;for(let i=p.objects.length-1;i>=0;i--){if(p.objects[i].ownerId===state.me.id||state.role==='teacher'){const id=p.objects[i].id;p.objects.splice(i,1);send('remove_object',{pageId:p.id,objectId:id});render();return}}};
+$('#clearBtn').onclick=()=>{if(state.role!=='teacher'){toast('المسح الكامل للمعلم فقط');return}if(confirm('مسح الصفحة بالكامل؟')){const p=activePage();p.objects=[];send('clear_page',{pageId:p.id});render()}};
+function renderPages(){const box=$('#pages');box.innerHTML='';state.pages.forEach(p=>{const b=document.createElement('button');b.className='pageBtn '+(p.id===state.activePageId?'active':'');b.textContent=p.name;b.onclick=()=>{state.activePageId=p.id;send('change_page',{pageId:p.id});renderAll()};box.appendChild(b)});$('#addPageBtn').style.display=state.role==='teacher'?'block':'none'}
+$('#addPageBtn').onclick=()=>send('add_page');
+function renderPeople(){const box=$('#people');box.innerHTML='';for(const p of state.participants){const d=document.createElement('div');d.className='person';d.innerHTML=`<i class="dot" style="background:${p.color}"></i><b>${escapeHtml(p.name)}</b><small>${p.role==='teacher'?'معلم':'طالب'}</small>`;box.appendChild(d)}}
+function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function renderPermissions(){const teacher=state.role==='teacher';$('#writeSwitch').classList.toggle('on',state.permissions.studentCanWrite);$('#eraseSwitch').classList.toggle('on',state.permissions.studentCanErase);$('#writeSwitch').disabled=!teacher;$('#eraseSwitch').disabled=!teacher;$('#permHint').textContent=teacher?'يمكنك تغيير صلاحيات الطالب فورًا.':'صلاحياتك يحددها المعلم.'}
+$('#writeSwitch').onclick=()=>{if(state.role!=='teacher')return;state.permissions.studentCanWrite=!state.permissions.studentCanWrite;send('set_permission',{key:'studentCanWrite',value:state.permissions.studentCanWrite});renderPermissions()};
+$('#eraseSwitch').onclick=()=>{if(state.role!=='teacher')return;state.permissions.studentCanErase=!state.permissions.studentCanErase;send('set_permission',{key:'studentCanErase',value:state.permissions.studentCanErase});renderPermissions()};
+function updateCursor(m){let el=state.cursors.get(m.participantId);if(!el){el=document.createElement('div');el.className='cursor';el.style.setProperty('--c',m.color);el.innerHTML=`<span>${escapeHtml(m.name)}</span>`;$('#cursors').appendChild(el);state.cursors.set(m.participantId,el)}el.style.left=m.x+'px';el.style.top=m.y+'px';clearTimeout(el.t);el.t=setTimeout(()=>el.style.opacity='.25',1500);el.style.opacity='1'}
+function removeCursor(id){const el=state.cursors.get(id);if(el)el.remove();state.cursors.delete(id)}
+function showReaction(emoji,name){const el=document.createElement('div');el.className='reactionPop';el.textContent=emoji;el.title=name;board.appendChild(el);setTimeout(()=>el.remove(),1000)}
+document.querySelectorAll('.react').forEach(b=>b.onclick=()=>{send('reaction',{emoji:b.textContent});showReaction(b.textContent,state.me?.name||'')});
+$('#copyBtn').onclick=async()=>{if(!state.roomId){toast('ادخل الغرفة أولًا');return}const u=`${location.origin}${location.pathname}?room=${encodeURIComponent(state.roomId)}&role=student`;try{await navigator.clipboard.writeText(u);toast('تم نسخ رابط الطالب')}catch{prompt('انسخ رابط الطالب:',u)}};
+$('#menuBtn').onclick=()=>$('#side').classList.toggle('open');
+function setZoom(v){state.zoom=Math.max(.35,Math.min(1.8,v));board.style.transform=`scale(${state.zoom})`;board.style.transformOrigin='top center';$('#zoomValue').textContent=Math.round(state.zoom*100)+'%'}
+$('#zoomIn').onclick=()=>setZoom(state.zoom+.1);$('#zoomOut').onclick=()=>setZoom(state.zoom-.1);$('#fitBtn').onclick=()=>{const w=$('#canvasWrap');setZoom(Math.min((w.clientWidth-30)/1280,(w.clientHeight-30)/720,1))};
+$('#joinBtn').onclick=()=>connect(false);$('#createBtn').onclick=()=>{$('#roleInput').value='teacher';connect(true)};
+window.addEventListener('resize',()=>setTimeout(()=>$('#fitBtn').click(),80));setTimeout(()=>$('#fitBtn').click(),50);
+</script>
+</body></html>
